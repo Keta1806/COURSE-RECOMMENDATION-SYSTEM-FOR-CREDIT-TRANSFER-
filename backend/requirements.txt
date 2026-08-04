@@ -1,0 +1,9 @@
+flask
+flask-cors
+pandas
+numpy
+torch
+scikit-learn
+transformers
+pythainlp
+openpyxl

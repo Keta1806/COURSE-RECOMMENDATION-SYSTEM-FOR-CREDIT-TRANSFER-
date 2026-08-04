@@ -1,3 +1,4 @@
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -6,5 +7,16 @@ venv/
 ENV/
 env/
 .env
+
+# Editors
 .vscode/
 .idea/
+
+# Frontend Node.js
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.DS_Store
+
+# Backend Cache
+backend/cache/

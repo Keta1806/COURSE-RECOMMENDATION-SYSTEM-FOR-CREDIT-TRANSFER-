@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Course Search</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .search-card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* ============ Language Toggle Switch ============ */
+        .lang-toggle {
+            display: flex;
+            justify-content: center;
+            background: #e9ecef;
+            border-radius: 30px;
+            padding: 4px;
+            width: fit-content;
+            margin: 0 auto 30px auto;
+        }
+
+        .lang-btn {
+            border: none;
+            background: transparent;
+            padding: 8px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        .lang-btn.active {
+            background: #007bff;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ============ Inputs ============ */
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: 'Sarabun', sans-serif;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background-color: #fafafa;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            border-color: #007bff;
+            background-color: #ffffff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+        }
+
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        button.submit-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 25px;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        button.submit-btn:hover {
+            background-color: #0056b3;
+        }
+
+        button.submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .divider {
+            margin: 25px 0;
+            color: #999;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .divider::before {
+            margin-right: 15px;
+        }
+
+        .divider::after {
+            margin-left: 15px;
+        }
+
+        .input-label {
+            display: block;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .helper-text {
+            display: block;
+            text-align: left;
+            font-size: 12px;
+            color: #888;
+            margin-top: -5px;
+            margin-bottom: 5px;
+        }
+
+        /* ============ Autocomplete Styles ============ */
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 250px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .autocomplete-dropdown.show {
+            display: block;
+        }
+
+        .autocomplete-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            text-align: left;
+        }
+
+        .autocomplete-item:hover {
+            background-color: #f1f7ff;
+        }
+
+        .autocomplete-item.selected {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .autocomplete-item-main {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .autocomplete-item.selected .autocomplete-item-main {
+            color: white;
+        }
+
+        .autocomplete-item-id {
+            font-size: 12px;
+            color: #777;
+            margin-top: 4px;
+        }
+
+        .autocomplete-item.selected .autocomplete-item-id {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .autocomplete-empty,
+        .autocomplete-loading {
+            padding: 15px;
+            color: #888;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .autocomplete-loading {
+            color: #007bff;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="search-card">
+        <h1 id="title-text">ค้นหารายวิชาที่คล้ายคลึง</h1>
+
+        <form method="POST" action="/" onsubmit="handleSubmit(event)">
+
+            <div class="lang-toggle">
+                <button type="button" class="lang-btn active" id="btn-th" onclick="setLanguage('th')">
+                    ภาษาไทย</button>
+                <button type="button" class="lang-btn" id="btn-en" onclick="setLanguage('en')"> English</button>
+            </div>
+            <input type="hidden" name="LANG" id="LANG_INPUT" value="th">
+
+            <p id="warning-text"
+                style="color: #d9534f; font-size: 13px; margin-top: -10px; margin-bottom: 20px; text-align: left;">
+                <i class="fas fa-info-circle"></i> กรุณาเลือกกรอกข้อมูลเพียง 1 ช่องทางเท่านั้น
+            </p>
+
+            <label class="input-label" id="label-1"> ค้นหาจากรหัสวิชาหรือชื่อวิชา</label>
+            <div class="input-wrapper">
+                <input type="text" id="COURSE_SEARCH" name="COURSE_SEARCH" placeholder="เช่น CS101 หรือ ฐานข้อมูล"
+                    autocomplete="off">
+                <div id="autocomplete-dropdown" class="autocomplete-dropdown"></div>
+            </div>
+            <span class="helper-text" id="helper-1">พิมพ์รหัสวิชา หรือชื่อวิชา (จะแสดงรายชื่อเสนอแนะ)</span>
+
+            <div class="divider" id="divider-text">หรือ</div>
+
+            <label class="input-label" id="label-2"> ค้นหาจากคำอธิบายรายวิชา (Syllabus)</label>
+            <textarea id="USER_DESC" name="USER_DESC"
+                placeholder="เช่น การเขียนโปรแกรมเบื้องต้น โครงสร้างข้อมูล..."></textarea>
+
+            <button type="submit" id="submit-btn" class="submit-btn">เริ่มค้นหา</button>
+        </form>
+    </div>
+
+    <script>
+        let currentLang = 'th';
+        let selectedCourseId = null;
+
+        // ==========================================
+        // 1. ฟังก์ชันเปลี่ยนภาษาบนหน้าจอ (Dynamic UI)
+        // ==========================================
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('LANG_INPUT').value = lang;
+
+            // เปลี่ยนสีปุ่ม Toggle
+            document.getElementById('btn-th').classList.toggle('active', lang === 'th');
+            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+            // อัปเดตข้อความต่างๆ ตามภาษา
+            if (lang === 'th') {
+                document.getElementById('title-text').innerText = 'ค้นหารายวิชาที่คล้ายคลึง';
+                document.getElementById('warning-text').innerHTML = '<i class="fas fa-info-circle"></i> กรุณาเลือกกรอกข้อมูลเพียง 1 ช่องทางเท่านั้น';
+                document.getElementById('label-1').innerText = ' ค้นหาจากรหัสวิชาหรือชื่อวิชา';
+                document.getElementById('COURSE_SEARCH').placeholder = 'เช่น CS101 หรือ ฐานข้อมูล';
+                document.getElementById('helper-1').innerText = 'พิมพ์รหัสวิชา หรือชื่อวิชา (จะแสดงรายชื่อเสนอแนะ)';
+                document.getElementById('divider-text').innerText = 'หรือ';
+                document.getElementById('label-2').innerText = ' ค้นหาจากคำอธิบายรายวิชา (Syllabus)';
+                document.getElementById('USER_DESC').placeholder = 'เช่น การเขียนโปรแกรมเบื้องต้น โครงสร้างข้อมูล...';
+                document.getElementById('submit-btn').innerText = 'ค้นหา';
+            } else {
+                document.getElementById('title-text').innerText = 'Search Similar Courses';
+                document.getElementById('warning-text').innerHTML = '<i class="fas fa-info-circle"></i> Please fill in only one search field';
+                document.getElementById('label-1').innerText = 'Search by Course ID or Name';
+                document.getElementById('COURSE_SEARCH').placeholder = 'e.g., CS101 or Database';
+                document.getElementById('helper-1').innerText = 'Type course ID or name (suggestions will appear)';
+                document.getElementById('divider-text').innerText = 'OR';
+                document.getElementById('label-2').innerText = ' Search by Course Description (Syllabus)';
+                document.getElementById('USER_DESC').placeholder = 'e.g., Introduction to programming, data structures...';
+                document.getElementById('submit-btn').innerText = 'Search';
+            }
+
+            // ล้างค่าข้อมูลเมื่อเปลี่ยนภาษา เพื่อให้ผู้ใช้เริ่มพิมพ์ใหม่ในภาษาที่ถูกต้อง
+            document.getElementById('COURSE_SEARCH').value = '';
+            document.getElementById('USER_DESC').value = '';
+            selectedCourseId = null;
+            document.getElementById('autocomplete-dropdown').classList.remove('show');
+        }
+
+        // ==========================================
+        // 2. ฟังก์ชันเคลียร์ช่องอื่นเมื่อพิมพ์ช่องใดช่องหนึ่ง
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputSearch = document.getElementById('COURSE_SEARCH');
+            const inputDesc = document.getElementById('USER_DESC');
+            const allInputs = [inputSearch, inputDesc];
+
+            allInputs.forEach(input => {
+                input.addEventListener('input', function () {
+                    // ถ้าช่องนี้มีการพิมพ์ ให้ไปลบข้อความช่องอื่นทิ้ง
+                    if (this.value.trim() !== '') {
+                        allInputs.forEach(otherInput => {
+                            if (otherInput !== this) {
+                                otherInput.value = '';
+                            }
+                        });
+                    }
+
+                    // เรียกระบบเดาคำเฉพาะตอนพิมพ์ช่องที่ 1
+                    if (this === inputSearch) {
+                        handleCourseSearch(this.value);
+                    }
+                });
+            });
+        });
+
+        // ==========================================
+        // 3. ฟังก์ชัน Autocomplete (ดึงจาก Backend)
+        // ==========================================
+        async function handleCourseSearch(value) {
+            const dropdown = document.getElementById('autocomplete-dropdown');
+
+            if (!value || value.trim().length < 1) {
+                dropdown.classList.remove('show');
+                selectedCourseId = null;
+                return;
+            }
+
+            dropdown.innerHTML = `<div class="autocomplete-loading"><i class="fas fa-spinner fa-spin"></i> ${currentLang === 'th' ? 'กำลังค้นหา...' : 'Searching...'}</div>`;
+            dropdown.classList.add('show');
+
+            try {
+                const response = await fetch('/api/search-course', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lang: currentLang, query: value })
+                });
+
+                const data = await response.json();
+
+                if (data.results && data.results.length > 0) {
+                    dropdown.innerHTML = data.results.map((item) => `
+                        <div class="autocomplete-item" onclick="selectCourse('${item.course_id}', '${item.course_name.replace(/'/g, "\\'")}', event)">
+                            <div class="autocomplete-item-main">${item.course_name}</div>
+                            <div class="autocomplete-item-id">${currentLang === 'th' ? 'รหัส:' : 'ID:'} ${item.course_id}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    dropdown.innerHTML = `<div class="autocomplete-empty">${currentLang === 'th' ? 'ไม่พบรายวิชาที่ค้นหา' : 'No courses found'}</div>`;
+                }
+            } catch (error) {
+                dropdown.innerHTML = `<div class="autocomplete-empty">${currentLang === 'th' ? 'เกิดข้อผิดพลาดในการเชื่อมต่อ' : 'Connection error'}</div>`;
+            }
+        }
+
+        // ==========================================
+        // 4. ฟังก์ชันเมื่อผู้ใช้คลิกเลือกวิชาจาก Dropdown
+        // ==========================================
+        function selectCourse(courseId, courseName, event) {
+            event.preventDefault();
+            const inputSearch = document.getElementById('COURSE_SEARCH');
+            const dropdown = document.getElementById('autocomplete-dropdown');
+
+            inputSearch.value = courseName;
+            selectedCourseId = courseId; // จำ ID ไว้ส่งไป Backend
+            dropdown.classList.remove('show');
+            document.getElementById('USER_DESC').value = ''; // ล้างช่องที่ 2 เสมอ
+        }
+
+        // ปิด Dropdown เมื่อคลิกที่ว่าง
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest('.input-wrapper')) {
+                document.getElementById('autocomplete-dropdown').classList.remove('show');
+            }
+        });
+
+        // ==========================================
+        // 5. เตรียมส่งข้อมูลก่อนฟอร์มโหลด
+        // ==========================================
+        function handleSubmit(event) {
+            // ถ้าผู้ใช้จิ้มเลือกวิชาจาก Dropdown ให้ส่งรหัสวิชา (COURSE_ID) กลับไปด้วย
+            if (selectedCourseId && document.getElementById('COURSE_SEARCH').value.trim() !== '') {
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'COURSE_ID';
+                hiddenInput.value = selectedCourseId;
+                document.querySelector('form').appendChild(hiddenInput);
+
+                // ล้างชื่อวิชาออกไป จะได้ไม่ส่งไปตีกับ ID ใน backend
+                document.getElementById('COURSE_SEARCH').value = '';
+            } else if (document.getElementById('COURSE_SEARCH').value.trim() !== '') {
+                // ถ้าพิมพ์ชื่อแต่ไม่ยอมจิ้ม Dropdown ให้ส่งเป็นชื่อวิชา (COURSE_NAME)
+                const hiddenName = document.createElement('input');
+                hiddenName.type = 'hidden';
+                hiddenName.name = 'COURSE_NAME';
+                hiddenName.value = document.getElementById('COURSE_SEARCH').value;
+                document.querySelector('form').appendChild(hiddenName);
+
+                document.getElementById('COURSE_SEARCH').value = '';
+            }
+
+            // แสดงสถานะปุ่มหมุนโหลด
+            const btn = document.getElementById('submit-btn');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${currentLang === 'th' ? 'กำลังค้นหา' : 'Processing...'}`;
+            btn.style.opacity = '0.8';
+            btn.style.cursor = 'wait';
+        }
+    </script>
+</body>
+
+</html>

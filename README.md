@@ -1,40 +1,50 @@
 # Course Recommendation System for Credit Transfer
-> **ระบบแนะนำรายวิชาสำหรับการเทียบโอนหน่วยกิต** 🎓
-> พัฒนาขึ้นโดยใช้เทคโนโลยีประมวลผลภาษาธรรมชาติ (NLP) ด้วยโมเดล Multilingual BERT ร่วมกับระบบการวิเคราะห์ความคล้ายคลึงของคำ (Contextual Word Embeddings Alignment)
+> **ระบบแนะนำรายวิชาสำหรับการเทียบโอนหน่วยกิต (React + TypeScript & Flask REST API)** 🎓
+> พัฒนาขึ้นโดยใช้เทคโนโลยีประมวลผลภาษาธรรมชาติ (NLP) ด้วยโมเดล Multilingual BERT ร่วมกับระบบวิเคราะห์ความสอดคล้องของคำ (Contextual Word Embeddings Alignment)
 
 ---
 
 ## 🌟 ฟีเจอร์หลัก (Key Features)
 
-- **การค้นหารายวิชา 2 รูปแบบ**:
-  - ค้นหาด้วย **รหัสวิชา** หรือ **ชื่อวิชา** เพื่อจับคู่รายวิชาที่ใกล้เคียงที่สุดจากฐานข้อมูล
-  - ค้นหาด้วย **คำอธิบายรายวิชา (Course Description)** ที่เขียนขึ้นเอง เพื่อหารายวิชาที่ตรงกันมากที่สุด
-- **รองรับ 2 ภาษา (Bilingual Support)**: รองรับการประมวลผลทั้งวิชาภาษาไทย (TH) และภาษาอังกฤษ (EN)
-- **การตัดคำและประมวลผลภาษาไทย**: ใช้ `PyThaiNLP` สำหรับช่วยกำจัด Stop Words (คำหยุด) ภาษาไทยก่อนนำไปคำนวณ เพื่อเพิ่มความแม่นยำ
-- **โมเดลการประมวลผลระดับสูง (Advanced NLP Model)**:
-  - ใช้โมเดล **`paraphrase-multilingual-MiniLM-L12-v2`** จาก Sentence-Transformers เพื่อสร้าง Vector Representation ที่เข้าใจบริบทได้หลากหลายภาษา
-- **ระบบจัดอันดับใหม่ (Overlap Re-ranking)**:
-  - คำนวณความคล้ายคลึงระหว่างกลุ่มคำเฉพาะ (Contextual Word Embeddings Similarity Matrix)
-  - คำนวณหาค่าเปอร์เซ็นต์คำที่มีความหมายทับซ้อนกัน (Overlap %) เพื่อนำมาทำ Re-ranking คัดเลือก 5 อันดับแรก (Top 5) ที่ดีที่สุด
+- **การประมวลผลคำอธิบายวิชาด้วย AI (BERT Model):**
+  - ใช้โมเดล **`paraphrase-multilingual-MiniLM-L12-v2`** ในการแปลงรายละเอียดรายวิชาให้เป็นความเข้าใจบริบทหลายภาษา (Multilingual Semantic Embeddings)
+- **ระบบจับคู่และจัดอันดับใหม่ (Word Alignment & Overlap Re-ranking):**
+  - คำนวณความสอดคล้องทีละคำ (Contextual Word Embeddings Similarity Matrix) และจัดอันดับรายวิชาแนะนำที่ดีที่สุด 5 อันดับแรก (Top 5)
+- **หน้าจอผู้ใช้งานระดับพรีเมียม (Interactive UI/UX):**
+  - ค้นหาด้วย **รหัสวิชา/ชื่อวิชา** (พร้อมแสดงรายการแนะนำแบบ Autocomplete) หรือค้นหาด้วย **คำอธิบายวิชา (Syllabus)**
+  - รองรับธีมสว่างและธีมมืด (**Light / Dark Mode**)
+  - แสดงผลลัพธ์แบบสอดคล้องคู่ขนาน พร้อมตาราง **Heatmap Matrix** เน้นสีของคู่คำที่ความหมายสอดคล้องกันอย่างชัดเจน
+  - **Print Report:** ออกแบบหน้าสำหรับการพิมพ์หรือเซฟผลรายงานการเทียบโอนเป็น PDF ได้อย่างสมบูรณ์
+- **ระบบเริ่มเซิร์ฟเวอร์รวดเร็ว (Startup Vector Caching):**
+  - มีการคำนวณและแคชข้อมูลเวกเตอร์แบบคงทนถาวรผ่านไฟล์ `.npy` ทำให้หลังจากรันครั้งแรกสำเร็จ การรันเซิร์ฟเวอร์ครั้งถัดไปจะเปิดใช้งานได้ทันทีใน 1 วินาที
 
 ---
 
 ## 📂 โครงสร้างโฟลเดอร์ (Project Structure)
 
 ```text
-├── templates/
-│   ├── indextest.html      # หน้าแรกสำหรับค้นหาและกรอกข้อมูล
-│   ├── resultsth.html      # หน้าแสดงผลการวิเคราะห์เปรียบเทียบ (ภาษาไทย)
-│   └── resultsen.html      # หน้าแสดงผลการวิเคราะห์เปรียบเทียบ (ภาษาอังกฤษ)
-├── data.xlsx               # ฐานข้อมูลรายวิชา (Course Database)
-├── main.py                 # โค้ดโปรแกรมหลัก (Flask Application)
-├── .gitignore              # ไฟล์ข้ามโฟลเดอร์ที่ไม่จำเป็นในการนำขึ้น GitHub
-└── README.md               # เอกสารอธิบายโครงการ
+COURSE-RECOMMENDATION-SYSTEM/
+├── backend/                  # ส่วนของบริการหลังบ้าน (Flask REST API)
+│   ├── cache/                # เก็บไฟล์เวกเตอร์แคช (.npy) *ไม่นำขึ้น Git
+│   ├── data.xlsx             # ฐานข้อมูลรายวิชา (Course Database)
+│   ├── main.py               # โค้ดหลังบ้าน (Flask API)
+│   └── requirements.txt      # รายการไลบรารี Python
+├── frontend/                 # ส่วนของบริการหน้าบ้าน (React + TypeScript)
+│   ├── src/
+│   │   ├── components/       # UI Components (Loader, SearchForm, Results, Matrix)
+│   │   ├── App.tsx           # หน้าควบคุมการทำงานหลักและ state
+│   │   ├── index.css         # ดีไซน์ระบบและธีมการแสดงผลทั้งหมด
+│   │   └── main.tsx
+│   ├── index.html
+│   ├── package.json          # รายการ dependencies ของ Node.js
+│   └── vite.config.ts
+├── .gitignore                # จัดการข้ามไฟล์ขยะของ Python และ Node.js
+└── README.md                 # เอกสารอธิบายโครงการหลัก
 ```
 
 ---
 
-## ⚙️ การติดตั้งและเริ่มต้นใช้งาน (Installation & Setup)
+## ⚙️ ขั้นตอนการติดตั้งและเริ่มต้นใช้งาน (Installation & Setup)
 
 ### 1. โคลนคลังเก็บโค้ด (Clone Repository)
 ```bash
@@ -42,49 +52,50 @@ git clone https://github.com/Keta1806/COURSE-RECOMMENDATION-SYSTEM-FOR-CREDIT-TR
 cd COURSE-RECOMMENDATION-SYSTEM-FOR-CREDIT-TRANSFER-
 ```
 
-### 2. ติดตั้งไลบรารีที่จำเป็น (Dependencies Installation)
-แนะนำให้ใช้งานผ่าน Virtual Environment (`venv`):
+---
 
-```bash
-# สร้าง virtual environment
-python -m venv venv
+### 2. รันฝั่งหลังบ้าน (Backend - Flask REST API)
 
-# เปิดใช้งาน virtual environment (Windows)
-.\venv\Scripts\activate
+1. เข้าไปที่โฟลเดอร์ backend:
+   ```bash
+   cd backend
+   ```
+2. สร้างและเปิดใช้งาน Virtual Environment (แนะนำ):
+   ```bash
+   # Windows
+   python -m venv venv
+   .\venv\Scripts\activate
 
-# เปิดใช้งาน virtual environment (macOS/Linux)
-source venv/bin/activate
-```
-
-ติดตั้งแพ็คเกจที่กำหนดผ่าน pip:
-```bash
-pip install flask pandas numpy torch scikit-learn transformers pythainlp openpyxl
-```
-
-*หมายเหตุ: ในการรันครั้งแรก ระบบจะทำการดาวน์โหลดโมเดล `paraphrase-multilingual-MiniLM-L12-v2` มาเก็บไว้ในเครื่องโดยอัตโนมัติ ซึ่งอาจจะใช้เวลาเล็กน้อยขึ้นอยู่กับความเร็วอินเทอร์เน็ต*
+   # macOS/Linux
+   python3 -m venv venv
+   source venv/bin/activate
+   ```
+3. ติดตั้งไลบรารี Python:
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. เริ่มรันเซิร์ฟเวอร์หลังบ้าน:
+   ```bash
+   python main.py
+   ```
+   *หมายเหตุ: ในการรันครั้งแรกสุด ระบบจะดาวน์โหลดโมเดล BERT และทำการสร้างไฟล์แคชเวกเตอร์ขึ้นมาใหม่ ซึ่งอาจใช้เวลาประมวลผลประมาณ 3-5 นาที เมื่อระบบพิมพ์คำว่า `โหลดหรือสร้างเวกเตอร์ฐานข้อมูลเสร็จสมบูรณ์!` และรันบน `http://127.0.0.1:5000` แล้ว แปลว่าพร้อมทำงานครับ*
 
 ---
 
-## 🚀 วิธีการรันโปรแกรม (Running the App)
+### 3. รันฝั่งหน้าบ้าน (Frontend - React + TypeScript)
 
-เมื่อติดตั้งไลบรารีเสร็จสิ้นแล้ว สามารถรันโปรแกรมได้ด้วยคำสั่ง:
-
-```bash
-python main.py
-```
-
-จากนั้นเปิดเว็บเบราว์เซอร์ไปที่ลิงก์:
-👉 **[http://127.0.0.1:5000](http://127.0.0.1:5000)**
-
----
-
-## 💡 คำแนะนำเพิ่มเติม (Developer Note)
-ในไฟล์ `main.py` บรรทัดที่ 18 มีการระบุพาธไฟล์ข้อมูลแบบคงที่ (Absolute Path):
-```python
-file_path = r"C:\work\year4\final\data.xlsx"
-```
-หากต้องการให้โปรแกรมสามารถนำไปรันบนเครื่องอื่นได้สะดวกขึ้น แนะนำให้เปลี่ยนเป็นพาธสัมพัทธ์ (Relative Path) เพื่อดึงไฟล์ `data.xlsx` ในโปรเจกต์โดยตรง ดังนี้:
-```python
-import os
-file_path = os.path.join(os.path.dirname(__file__), "data.xlsx")
-```
+1. เปิดหน้าต่าง Terminal/Command Prompt ใหม่ (ให้อยู่ที่โฟลเดอร์หลักของโปรเจกต์)
+2. เข้าไปที่โฟลเดอร์ frontend:
+   ```bash
+   cd frontend
+   ```
+3. ติดตั้ง Node.js Packages:
+   ```bash
+   npm install
+   ```
+4. เริ่มรันเซิร์ฟเวอร์หน้าบ้านสำหรับพัฒนา:
+   ```bash
+   npm run dev
+   ```
+5. เปิดเบราว์เซอร์แล้วเข้าสู่ระบบที่:
+   👉 **[http://localhost:5173](http://localhost:5173)**
